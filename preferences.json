@@ -1,68 +1,44 @@
 [
   {
-    "type": "string",
-    "property": "zen.workspace-rail.width",
+    "property": "mod.workspace-rail.width",
     "label": "Rail width",
-    "defaultValue": "56px"
+    "type": "string",
+    "defaultValue": "56px",
+    "placeholder": "56px"
   },
   {
+    "property": "mod.workspace-rail.icon-size",
+    "label": "Icon button size",
     "type": "string",
-    "property": "zen.workspace-rail.icon-size",
-    "label": "Icon size (diameter)",
-    "defaultValue": "40px"
+    "defaultValue": "40px",
+    "placeholder": "40px"
   },
   {
+    "property": "mod.workspace-rail.emoji-size",
+    "label": "Icon size inside the button",
     "type": "string",
-    "property": "zen.workspace-rail.emoji-size",
-    "label": "Emoji font size",
-    "defaultValue": "22px"
+    "defaultValue": "22px",
+    "placeholder": "22px"
   },
   {
-    "type": "string",
-    "property": "zen.workspace-rail.gap",
+    "property": "mod.workspace-rail.gap",
     "label": "Gap between icons",
-    "defaultValue": "8px"
+    "type": "string",
+    "defaultValue": "8px",
+    "placeholder": "8px"
   },
   {
+    "property": "mod.workspace-rail.indicator-color",
+    "label": "Active space indicator colour",
     "type": "string",
-    "property": "zen.workspace-rail.radius-idle",
-    "label": "Idle corner radius (50% = circle)",
-    "defaultValue": "50%"
+    "defaultValue": "currentColor",
+    "placeholder": "currentColor"
   },
   {
+    "property": "mod.workspace-rail.background",
+    "label": "Rail background (transparent matches the space)",
     "type": "string",
-    "property": "zen.workspace-rail.radius-active",
-    "label": "Active/hover corner radius (squircle)",
-    "defaultValue": "14px"
-  },
-  {
-    "type": "string",
-    "property": "zen.workspace-rail.indicator-color",
-    "label": "Active indicator bar colour",
-    "defaultValue": "#ffffff"
-  },
-  {
-    "type": "string",
-    "property": "zen.workspace-rail.top-offset-mac",
-    "label": "Top padding on macOS (clears traffic lights)",
-    "defaultValue": "40px"
-  },
-  {
-    "type": "string",
-    "property": "zen.workspace-rail.top-offset-other",
-    "label": "Top padding on Windows/Linux",
-    "defaultValue": "8px"
-  },
-  {
-    "type": "string",
-    "property": "zen.workspace-rail.bg-opacity",
-    "label": "Background opacity over workspace colour (0-100)",
-    "defaultValue": "60"
-  },
-  {
-    "type": "string",
-    "property": "zen.workspace-rail.animation-ms",
-    "label": "Animation duration",
-    "defaultValue": "200ms"
+    "defaultValue": "transparent",
+    "placeholder": "transparent"
   }
 ]

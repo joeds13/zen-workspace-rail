@@ -1,98 +1,69 @@
-# Zen Workspace Rail
+# Workspace Rail
 
-A Discord/Slack-style vertical workspace switcher for [Zen Browser](https://zen-browser.app).
+A Discord/Slack-style rail for switching spaces (workspaces) in [Zen Browser](https://zen-browser.app).
 
-Pins every workspace (Space) icon to a permanent rail on the left edge of the window, with a sliding active indicator and hover labels. Handles compact mode gracefully and gets out of the way in Little Zen popup windows.
+![Workspace Rail in Zen](https://raw.githubusercontent.com/joeds13/zen-workspace-rail/main/image.png)
 
-![Preview](screenshots/preview.png)
+- Shows every space's icon all the time, instead of shrinking them to dots.
+- Matches the colour of the current space.
+- In compact mode, hides and slides out with the sidebar.
+- Stays out of the way in Little Zen, popups, private windows and windows with only one space.
 
-## Features
-
-- **All workspace icons always visible** — no more "dots for inactive, icon only for active". Every workspace shows its emoji at all times.
-- **Discord-style pills** — circles that morph to squircles on hover and when active, with a sliding white indicator bar on the active workspace.
-- **Hover labels** — the workspace name appears to the right on hover.
-- **Workspace-tinted background** — the rail picks up the current workspace's accent colour at adjustable opacity.
-- **Compact mode aware** — in compact mode, the rail slides off-screen with the sidebar and reveals alongside it when you hover the left edge. Never blocks the compact-mode toggle button.
-- **Little Zen safe** — automatically hides in Little Zen popup windows (added in Zen 1.25b) and any other minimal-chrome window. No empty rail sitting there with nothing in it.
-- **macOS-aware** — leaves the native traffic-light buttons where they belong, with correct top padding for the first workspace icon to clear them.
-- **Fully configurable** — rail width, icon size, corner radius, animation timing, indicator colour and more, all exposed in Zen's Mod settings.
+It restyles Zen's own space switcher, so new spaces, icon changes and right-click menus work as usual.
 
 ## Install
 
-### From the Zen Mods marketplace (recommended, once listed)
+Workspace Rail isn't in the Zen Mods store yet, and Zen can't install mods from a URL or folder. For now, install it as a `userChrome.css` file:
 
-Open Zen → Settings → Zen Mods → search for "Workspace Rail" → Install.
+1. In `about:config`, set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`.
+2. In `about:support`, find **Profile Folder** and open it.
+3. Create a folder there called `chrome`, if there isn't one.
+4. Download [`chrome.css`](https://raw.githubusercontent.com/joeds13/zen-workspace-rail/main/chrome.css) into it.
+   - If you don't have a `userChrome.css`, rename the file to `userChrome.css`.
+   - If you do, keep the name `chrome.css` and add `@import "chrome.css";` as the first line of your `userChrome.css`.
+5. Restart Zen.
 
-### From GitHub (manual)
+To update, replace the file and restart. To uninstall, delete it (and the `@import` line) and restart.
 
-1. Clone this repo somewhere
-2. Zen → Settings → Zen Mods → "+" → Install from local folder → select this repo
-3. Reload
+## Settings
 
-### As a plain userChrome.css (no mod system)
+To change a setting, add a block like this to the end of `userChrome.css`, with only the lines you want:
 
-If you'd rather skip the mod system entirely, copy `chrome.css` into your profile's `chrome/` folder as `userChrome.css`:
-
+```css
+:root {
+  --mod-workspace-rail-width: 64px;
+  --mod-workspace-rail-indicator-color: white;
+}
 ```
-~/Library/Application Support/zen/Profiles/<your-profile>/chrome/userChrome.css
-```
 
-Then set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true` in `about:config` and restart. You lose the preferences UI but get the defaults baked in.
-
-## Configuration
-
-All settings are exposed in Zen → Settings → Zen Mods → Workspace Rail.
-
-| Setting | Default | What it does |
+| Variable | Default | What it sets |
 | --- | --- | --- |
-| Rail width | `56px` | Total column width |
-| Icon size | `40px` | Diameter of each workspace pill |
-| Emoji font size | `22px` | Size of the emoji inside each pill |
-| Gap between icons | `8px` | Vertical spacing |
-| Idle corner radius | `50%` | `50%` = circle, lower = squircle |
-| Active corner radius | `14px` | Shape when hovered or active |
-| Indicator bar colour | `#ffffff` | Left-edge bar on the active workspace |
-| macOS top padding | `40px` | Clearance below traffic-light buttons |
-| Windows/Linux top padding | `8px` | Clearance above the first icon |
-| Background opacity | `60` | 0 = transparent, 100 = solid workspace colour |
-| Animation duration | `200ms` | Hover and compact-mode transitions |
+| `--mod-workspace-rail-width` | `56px` | Width of the rail |
+| `--mod-workspace-rail-icon-size` | `40px` | Size of each button |
+| `--mod-workspace-rail-emoji-size` | `22px` | Size of the icon inside the button |
+| `--mod-workspace-rail-gap` | `8px` | Space between buttons |
+| `--mod-workspace-rail-indicator-color` | `currentColor` | Bar beside the current space |
+| `--mod-workspace-rail-background` | `transparent` | Rail background; transparent matches the space |
+
+If the mod is listed in the store, the same settings will appear under Zen Mods in Zen's settings.
 
 ## Compatibility
 
-- **Tested**: Zen 1.19.13b through 1.28b, macOS
-- **Should work**: all platforms, Zen 1.19+
-- **Known-safe-but-untested**: Windows, Linux
+Tested on Zen 1.28b on Linux. The macOS window button placement hasn't been tested on this version yet, and Windows is untested. Older versions of Zen may not work.
 
-If Zen ships a release that renames the `#zen-workspaces-button` ID or the `zen-workspace-id` attribute, this mod will stop working until updated. Open an issue.
+Zen's internal layout changes between releases, so an update can break the rail. If that happens, please [open an issue](https://github.com/joeds13/zen-workspace-rail/issues) with your Zen version and a screenshot.
 
-## Troubleshooting
+## Known issues
 
-**Icons show as dots instead of emojis** — Zen is applying `transform: scale(0)` to inactive workspace icons. Section 3 of `chrome.css` should be overriding this; if a future Zen release changes the selector, inspect a dot in the Browser Toolbox (`Cmd+Opt+Shift+I` on macOS) and look for which rule is scaling it to zero. [File an issue](https://github.com/joeds13/zen-workspace-rail/issues) with the rule.
-
-**Rail appears in Little Zen popups** — The popup detection uses several heuristics (`chromehidden`, `windowtype`, and a `:has()` check for an empty workspace list). If a specific popup type slips through, inspect `#main-window` in the Browser Toolbox and tell me what attributes it has.
-
-**Compact mode sidebar overlaps the rail** — Zen's compact-mode reveal attribute name may have changed. The CSS tries `zen-has-hover`, `zen-user-show`, `flash`, and bare `:hover`. If none fire, inspect `#navigator-toolbox` while compact mode is revealing and check which attribute flips to `true`.
-
-**Indicator bar misaligned on the active workspace** — Likely a transform-origin issue with a non-default icon size. Try setting icon size back to `40px` or adjust the bar height via custom CSS.
-
-## Why this exists
-
-Zen's default workspace switcher sits at the bottom of the sidebar and collapses inactive workspaces to small dots once you have more than a few. If you've used Discord, Slack, or Arc, you probably want a persistent vertical rail of all your workspaces, always visible, one click away. This mod does exactly that.
+- **Dragging a space sideways moves it to the end of the list.** Zen expects a horizontal strip when the sidebar is expanded, so dragging up or down does nothing. To reorder spaces by dragging, collapse the sidebar to icons first.
+- With tabs on the right, the rail stays on the left, except in compact mode, where it joins the sidebar.
 
 ## Development
 
-The whole thing is one CSS file (`chrome.css`) plus a Zen mod manifest (`theme.json` + `preferences.json`). No JavaScript, no build step.
+There's no build step. `chrome.css` is the whole mod; `preferences.json` and `theme.json` are for the Zen Mods store.
 
-To iterate locally:
-1. Install the mod via "Install from local folder"
-2. Enable `devtools.chrome.enabled` and `devtools.debugger.remote-enabled` in `about:config`
-3. Open Browser Toolbox (`Cmd+Opt+Shift+I` on macOS)
-4. Edit `chrome.css` directly — Zen hot-reloads mod CSS
+To edit it live, set `devtools.chrome.enabled` and `devtools.debugger.remote-enabled` to `true` in `about:config`, open the Browser Toolbox (`Cmd+Opt+Shift+I` on macOS, `Ctrl+Alt+Shift+I` elsewhere), and use the Style Editor.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
-
-## Credits
-
-Built iteratively with a lot of back-and-forth DOM inspection. Thanks to the Zen team for a hackable browser and to everyone whose mod repos I read to figure out the manifest format.
+[MIT](LICENSE)

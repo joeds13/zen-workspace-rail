@@ -1,15 +1,15 @@
 {
   "id": "d0f56291-b5a5-4eaf-a75a-38782d897a3b",
   "name": "Workspace Rail",
-  "description": "A Discord/Slack-style vertical workspace switcher pinned to the left edge of the window. All workspace icons stay visible at all times, with a sliding active indicator and hover labels. Supports compact mode and auto-hides in Little Zen popup windows.",
+  "description": "A Discord/Slack-style rail for switching spaces, with every icon always visible.",
   "homepage": "https://github.com/joeds13/zen-workspace-rail",
-  "image": "https://raw.githubusercontent.com/joeds13/zen-workspace-rail/main/screenshots/preview.png",
+  "style": "https://raw.githubusercontent.com/joeds13/zen-workspace-rail/main/chrome.css",
+  "readme": "https://raw.githubusercontent.com/joeds13/zen-workspace-rail/main/readme.md",
+  "image": "https://raw.githubusercontent.com/joeds13/zen-workspace-rail/main/image.png",
+  "preferences": "https://raw.githubusercontent.com/joeds13/zen-workspace-rail/main/preferences.json",
   "author": "joeds13",
-  "version": "1.0.0",
-  "tags": ["workspaces", "sidebar", "discord", "slack", "productivity"],
-  "style": "chrome.css",
-  "readme": "readme.md",
-  "preferences": "preferences.json",
-  "createdAt": "2026-12-28T00:00:00.000Z",
-  "updatedAt": "2026-12-28T00:00:00.000Z"
+  "version": "1.0.1",
+  "tags": [],
+  "createdAt": "2026-12-28",
+  "updatedAt": "2026-12-28"
 }
