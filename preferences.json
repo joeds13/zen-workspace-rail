@@ -1,0 +1,68 @@
+[
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.width",
+    "label": "Rail width",
+    "defaultValue": "56px"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.icon-size",
+    "label": "Icon size (diameter)",
+    "defaultValue": "40px"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.emoji-size",
+    "label": "Emoji font size",
+    "defaultValue": "22px"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.gap",
+    "label": "Gap between icons",
+    "defaultValue": "8px"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.radius-idle",
+    "label": "Idle corner radius (50% = circle)",
+    "defaultValue": "50%"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.radius-active",
+    "label": "Active/hover corner radius (squircle)",
+    "defaultValue": "14px"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.indicator-color",
+    "label": "Active indicator bar colour",
+    "defaultValue": "#ffffff"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.top-offset-mac",
+    "label": "Top padding on macOS (clears traffic lights)",
+    "defaultValue": "40px"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.top-offset-other",
+    "label": "Top padding on Windows/Linux",
+    "defaultValue": "8px"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.bg-opacity",
+    "label": "Background opacity over workspace colour (0-100)",
+    "defaultValue": "60"
+  },
+  {
+    "type": "string",
+    "property": "zen.workspace-rail.animation-ms",
+    "label": "Animation duration",
+    "defaultValue": "200ms"
+  }
+]

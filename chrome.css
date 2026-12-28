@@ -1,0 +1,292 @@
+/* =========================================================================
+ * Zen Workspace Rail
+ * Discord/Slack-style vertical workspace switcher for Zen Browser
+ *
+ * Tested against Zen 1.19.13b → 1.28b (macOS)
+ *
+ * Terminology note: Zen's user-facing name for workspaces is now "Spaces"
+ * (since ~1.22), but the underlying DOM still uses zen-workspace-id and
+ * #zen-workspaces-button. Selectors below target the DOM, not the UI name.
+ * ========================================================================= */
+
+:root {
+  /* Zen mod preferences auto-bind to CSS variables on :root. The pref
+     `zen.workspace-rail.width` becomes `--zen-workspace-rail-width`.
+     We alias those to shorter `--zwr-*` names for readability, with
+     fallbacks to the defaults (so the CSS works standalone too). */
+  --zwr-width:            var(--zen-workspace-rail-width, 56px);
+  --zwr-icon-size:        var(--zen-workspace-rail-icon-size, 40px);
+  --zwr-emoji-size:       var(--zen-workspace-rail-emoji-size, 22px);
+  --zwr-gap:              var(--zen-workspace-rail-gap, 8px);
+  --zwr-radius-idle:      var(--zen-workspace-rail-radius-idle, 50%);
+  --zwr-radius-active:    var(--zen-workspace-rail-radius-active, 14px);
+  --zwr-indicator-color:  var(--zen-workspace-rail-indicator-color, #ffffff);
+  --zwr-top-offset-mac:   var(--zen-workspace-rail-top-offset-mac, 40px);
+  --zwr-top-offset-other: var(--zen-workspace-rail-top-offset-other, 8px);
+  --zwr-bg-opacity:       var(--zen-workspace-rail-bg-opacity, 60);
+  --zwr-animation-ms:     var(--zen-workspace-rail-animation-ms, 200ms);
+}
+
+/* -------------------------------------------------------------------------
+ * 0. Little Zen & other popup windows: bail out entirely.
+ *    Little Zen (added in Zen 1.25b, Nov 2026) is a minimal popup window
+ *    with no workspace switcher — the rail would render as an empty bar.
+ *
+ *    We detect it three ways:
+ *    (a) the window is marked as a popup / minimal chrome window
+ *    (b) #main-window has no workspace buttons inside (:has empty state)
+ *    (c) the browser is a "little-zen" / dialog style window
+ *
+ *    Any of these → hide the rail and remove the margin we'd otherwise
+ *    push onto #browser.
+ * ------------------------------------------------------------------------- */
+#main-window[chromehidden*="toolbar"] #zen-workspaces-button,
+#main-window[chromehidden*="menubar"] #zen-workspaces-button,
+#main-window:not([chromehidden=""]):not([chromehidden]) #zen-workspaces-button,
+#main-window[zen-little-window="true"] #zen-workspaces-button,
+#main-window[windowtype="zen:little"] #zen-workspaces-button,
+#main-window:not(:has(toolbarbutton[zen-workspace-id])) #zen-workspaces-button {
+  display: none !important;
+}
+
+#main-window[chromehidden*="toolbar"] #browser,
+#main-window[chromehidden*="menubar"] #browser,
+#main-window[zen-little-window="true"] #browser,
+#main-window[windowtype="zen:little"] #browser,
+#main-window:not(:has(toolbarbutton[zen-workspace-id])) #browser {
+  margin-left: 0 !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 1. Pin the rail as a fixed full-height column on the left edge.
+ * ------------------------------------------------------------------------- */
+#zen-workspaces-button {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: var(--zwr-width) !important;
+  height: 100vh !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  -moz-box-orient: vertical !important;
+  -moz-box-align: center !important;
+  -moz-box-pack: start !important;
+
+  gap: var(--zwr-gap) !important;
+  padding: var(--zwr-top-offset-other) 0 12px 0 !important;
+  margin: 0 !important;
+
+  background: color-mix(in srgb,
+    var(--zen-primary-color, #4a90e2)
+    calc(var(--zwr-bg-opacity) * 1%),
+    transparent) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: visible !important;
+  scrollbar-width: none;
+  z-index: 1000 !important;
+}
+
+/* macOS gets a larger top offset to clear traffic-light buttons */
+@media (-moz-platform: macos) {
+  #zen-workspaces-button {
+    padding-top: var(--zwr-top-offset-mac) !important;
+  }
+}
+
+#zen-workspaces-button::-webkit-scrollbar { display: none; }
+
+/* Defeat window corner rounding so the rail hits the window edges cleanly */
+#main-window,
+#navigator-toolbox {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 2. Push the rest of the browser chrome right.
+ *    Leave #titlebar alone so macOS traffic lights stay top-left.
+ * ------------------------------------------------------------------------- */
+#browser {
+  margin-left: var(--zwr-width) !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 3. Force icons visible in overflow mode.
+ *    Zen scales inactive workspace icons to zero
+ *    (transform: scale(0); opacity: 0;) when the strip is in overflow
+ *    mode and the workspace is neither active nor hovered. We override
+ *    both so every workspace shows its emoji at all times.
+ * ------------------------------------------------------------------------- */
+#zen-workspaces-button[icons-overflow] toolbarbutton:not([active="true"]):not(:hover) .zen-workspace-icon,
+#zen-workspaces-button toolbarbutton[zen-workspace-id] .zen-workspace-icon {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  font-size: var(--zwr-emoji-size) !important;
+  line-height: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 4. Style each workspace button as a Discord-style pill.
+ * ------------------------------------------------------------------------- */
+#zen-workspaces-button toolbarbutton[zen-workspace-id] {
+  width: var(--zwr-icon-size) !important;
+  height: var(--zwr-icon-size) !important;
+  min-width: var(--zwr-icon-size) !important;
+  min-height: var(--zwr-icon-size) !important;
+  max-width: var(--zwr-icon-size) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+
+  border-radius: var(--zwr-radius-idle) !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  -moz-box-align: center !important;
+  -moz-box-pack: center !important;
+
+  transition:
+    border-radius var(--zwr-animation-ms) cubic-bezier(0.4, 0, 0.2, 1),
+    background-color var(--zwr-animation-ms) ease,
+    transform 120ms ease;
+  position: relative !important;
+  cursor: pointer;
+  overflow: visible !important;
+}
+
+/* Hide textual workspace name — the rail is icon-only */
+#zen-workspaces-button toolbarbutton[zen-workspace-id] .toolbarbutton-text {
+  display: none !important;
+}
+
+/* Hover: morph circle → squircle */
+#zen-workspaces-button toolbarbutton[zen-workspace-id]:hover {
+  border-radius: var(--zwr-radius-active) !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  transform: scale(1.05);
+}
+
+/* -------------------------------------------------------------------------
+ * 5. Active workspace: squircle + centred left indicator bar.
+ * ------------------------------------------------------------------------- */
+#zen-workspaces-button toolbarbutton[zen-workspace-id][active="true"] {
+  border-radius: var(--zwr-radius-active) !important;
+  background: rgba(255, 255, 255, 0.32) !important;
+}
+
+#zen-workspaces-button toolbarbutton[zen-workspace-id][active="true"]::before {
+  content: "" !important;
+  position: absolute !important;
+  left: -10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 4px !important;
+  height: 24px !important;
+  border-radius: 0 4px 4px 0 !important;
+  background: var(--zwr-indicator-color) !important;
+  pointer-events: none !important;
+  display: block !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 6. Hover tooltip — workspace name from tooltiptext attribute.
+ *    Active workspace uses ::before for the indicator bar, so we only
+ *    show the tooltip on inactive buttons (you know which one is active).
+ * ------------------------------------------------------------------------- */
+#zen-workspaces-button toolbarbutton[zen-workspace-id]:not([active="true"]):hover::after {
+  content: attr(tooltiptext);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #1a1a1a;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  z-index: 1001;
+}
+
+/* -------------------------------------------------------------------------
+ * 7. Hide Zen's own in-sidebar current-workspace indicator —
+ *    the rail is now authoritative.
+ * ------------------------------------------------------------------------- */
+.zen-current-workspace-indicator,
+#zen-current-workspace-indicator-container,
+vbox.zen-workspace-tabs-section.zen-current-workspace-indicator {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 8. Compact mode support.
+ *    In compact mode Zen slides the sidebar off-screen and reveals it on
+ *    hover. The rail should move with it, otherwise it overlaps the
+ *    floating sidebar reveal and blocks the toggle button.
+ *
+ *    Behaviour:
+ *    - Rail translates off-screen left when compact mode is on
+ *    - #browser reclaims the full width (no left margin)
+ *    - Hovering the left edge, the rail itself, or the sidebar reveal
+ *      brings the rail back in
+ *    - When revealed, the sidebar is pushed right by rail width so they
+ *      sit side-by-side, not overlapping
+ *    - Rail background goes fully opaque in compact mode (it's now
+ *      floating over web content, not sitting on the sidebar gradient)
+ * ------------------------------------------------------------------------- */
+#main-window[zen-compact-mode="true"] #zen-workspaces-button {
+  transform: translateX(calc(-1 * var(--zwr-width))) !important;
+  transition: transform var(--zwr-animation-ms) cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background: var(--zen-primary-color, #4a90e2) !important;
+  opacity: 1 !important;
+}
+
+#main-window[zen-compact-mode="true"] #browser {
+  margin-left: 0 !important;
+}
+
+/* Reveal triggers — any of these brings the rail back */
+#main-window[zen-compact-mode="true"] #zen-workspaces-button:hover,
+#main-window[zen-compact-mode="true"]:has(#navigator-toolbox:hover) #zen-workspaces-button,
+#main-window[zen-compact-mode="true"]:has(#navigator-toolbox[zen-has-hover="true"]) #zen-workspaces-button,
+#main-window[zen-compact-mode="true"]:has(#navigator-toolbox[zen-user-show="true"]) #zen-workspaces-button,
+#main-window[zen-compact-mode="true"]:has(#navigator-toolbox[flash="true"]) #zen-workspaces-button {
+  transform: translateX(0) !important;
+}
+
+/* Push the floating sidebar right when it reveals, so it sits beside the
+   rail rather than on top of it */
+#main-window[zen-compact-mode="true"] #navigator-toolbox:hover,
+#main-window[zen-compact-mode="true"] #navigator-toolbox[zen-has-hover="true"],
+#main-window[zen-compact-mode="true"] #navigator-toolbox[zen-user-show="true"],
+#main-window[zen-compact-mode="true"] #navigator-toolbox[flash="true"] {
+  margin-left: var(--zwr-width) !important;
+  transition: margin-left var(--zwr-animation-ms) cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Edge hit-zone — hovering the far-left pixels reveals the rail even
+   when the sidebar itself isn't hovered */
+#main-window[zen-compact-mode="true"] #zen-workspaces-button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 8px;
+  pointer-events: auto;
+}
