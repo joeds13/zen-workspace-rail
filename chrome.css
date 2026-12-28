@@ -123,12 +123,25 @@
   }
 
   /* ---- macOS window buttons ----
-   * Pull the traffic lights back to the window corner, above the rail. */
+   * Pull the traffic lights back to the window corner, above the rail. Zen's
+   * "reversed" attribute means they're on the left, the default on macOS. */
   @media (-moz-platform: macos) {
-    &:not([zen-right-side], [zen-window-buttons-reversed], [macOSNativeFullscreen])
-      #zen-sidebar-top-buttons
+    &[zen-window-buttons-reversed]:not([zen-right-side], [macOSNativeFullscreen]) {
+      /* Keep them above the rail when it has a solid background. */
       .titlebar-buttonbox-container {
-      margin-left: calc(-1 * var(--zwr-width)) !important;
+        position: relative !important;
+        z-index: 4 !important;
+      }
+
+      #zen-sidebar-top-buttons .titlebar-buttonbox-container {
+        margin-left: calc(-1 * var(--zwr-width)) !important;
+      }
+
+      /* With the sidebar collapsed they move to the top toolbar, where Zen
+       * already uses a negative margin to reach over the sidebar. */
+      &:not([zen-sidebar-expanded], [zen-compact-mode="true"]) #zen-appcontent-navbar-wrapper .titlebar-buttonbox-container {
+        margin-left: calc(var(--zen-toolbox-padding) - var(--zen-toolbox-max-width) - var(--zwr-width)) !important;
+      }
     }
   }
 
