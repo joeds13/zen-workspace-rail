@@ -64,4 +64,4 @@ To edit it live, set `devtools.chrome.enabled` and `devtools.debugger.remote-ena
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](https://github.com/joeds13/zen-workspace-rail/blob/main/LICENSE)

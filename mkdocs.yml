@@ -1,0 +1,9 @@
+site_name: Workspace Rail
+nav:
+  - Overview: index.md
+plugins:
+  - techdocs-core
+markdown_extensions:
+  # docs/index.md pulls in readme.md, so there is one copy of the text
+  - pymdownx.snippets:
+      check_paths: true
