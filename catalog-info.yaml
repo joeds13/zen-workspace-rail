@@ -1,0 +1,13 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: zen-workspace-rail
+  title: Workspace Rail
+  description: Discord/Slack-style rail for switching spaces in Zen Browser
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    github.com/project-slug: joeds13/zen-workspace-rail
+spec:
+  type: library
+  lifecycle: production
+  owner: homelab-admins
